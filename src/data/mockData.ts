@@ -1,0 +1,402 @@
+import { Customer, RetentionStrategy, DatasetStats } from '../types';
+
+export const INITIAL_CUSTOMERS: Customer[] = [
+  {
+    id: '#10245',
+    name: 'Alex Johnson',
+    company: 'TechCorp Inc.',
+    email: 'alex.johnson@techcorp.io',
+    churnProb: 92,
+    riskLevel: 'High',
+    tenureMonths: 14,
+    contractType: 'Month-to-month',
+    monthlyCharges: 145.50,
+    totalCharges: 2037.00,
+    mrr: 145.50,
+    supportTickets30d: 4,
+    lastLoginDaysAgo: 18,
+    attachedServicesCount: 2,
+    paymentMethod: 'Electronic Check',
+    recommendedAction: '15% Discount on 12-Month Annual Lock-in',
+    retentionStrategyType: 'Discount',
+    retentionScore: 94,
+    shapFactors: [
+      { id: '1', name: 'High Monthly Charges', impact: 0.34, detail: '$145.50/mo is +42% above cohort average', category: 'Billing' },
+      { id: '2', name: 'Month-to-Month Contract', impact: 0.28, detail: 'No long-term commitment constraint', category: 'Contract' },
+      { id: '3', name: 'Recent Support Tickets', impact: 0.18, detail: '4 unresolved tickets in past 30 days', category: 'Support' },
+      { id: '4', name: 'Low Platform Usage', impact: 0.15, detail: '18 days since last active login', category: 'Usage' },
+      { id: '5', name: 'Multiple Services Attached', impact: -0.12, detail: 'Using API + Dashboard integrations', category: 'Usage' },
+    ],
+    aiNotes: '🔥 This customer is flashing a warning signal. Don\'t wait for the cancellation — give them a reason to stay. Converting their month-to-month plan into an annual lock-in with a 15% rate freeze will halt the exit pattern.'
+  },
+  {
+    id: '#10246',
+    name: 'Sarah Chen',
+    company: 'Acme Startup',
+    email: 's.chen@acmestartup.com',
+    churnProb: 78,
+    riskLevel: 'High',
+    tenureMonths: 8,
+    contractType: 'Month-to-month',
+    monthlyCharges: 198.00,
+    totalCharges: 1584.00,
+    mrr: 198.00,
+    supportTickets30d: 3,
+    lastLoginDaysAgo: 12,
+    attachedServicesCount: 1,
+    paymentMethod: 'Credit Card',
+    recommendedAction: 'Dedicated Technical Advisor & Onboarding Review',
+    retentionStrategyType: 'Personalized Support',
+    retentionScore: 91,
+    shapFactors: [
+      { id: '1', name: 'Month-to-Month Contract', impact: 0.31, detail: 'High mobility contract type', category: 'Contract' },
+      { id: '2', name: 'Single Service Integration', impact: 0.24, detail: 'Low product stickiness (1 module)', category: 'Usage' },
+      { id: '3', name: 'High Billing Tier', impact: 0.20, detail: 'Priced in top 15% tier', category: 'Billing' },
+      { id: '4', name: 'Account Tenure < 1 Year', impact: 0.11, detail: '8 months active tenure', category: 'Contract' },
+      { id: '5', name: 'Automatic Credit Card Billing', impact: -0.08, detail: 'Frictionless recurring payments', category: 'Billing' },
+    ],
+    aiNotes: '⚡ Technical frustration is driving the exit signal. Don\'t offer a blanket discount — resolve open tickets and pair them with a dedicated technical advisor immediately.'
+  },
+  {
+    id: '#10247',
+    name: 'Marcus Vance',
+    company: 'Globex Logistics',
+    email: 'm.vance@globex.org',
+    churnProb: 65,
+    riskLevel: 'Medium',
+    tenureMonths: 22,
+    contractType: 'One year',
+    monthlyCharges: 320.00,
+    totalCharges: 7040.00,
+    mrr: 320.00,
+    supportTickets30d: 1,
+    lastLoginDaysAgo: 5,
+    attachedServicesCount: 4,
+    paymentMethod: 'Bank Transfer',
+    recommendedAction: 'Contract Extension Loyalty Incentive',
+    retentionStrategyType: 'Contract Incentive',
+    retentionScore: 89,
+    shapFactors: [
+      { id: '1', name: 'Upcoming Contract Renewal', impact: 0.27, detail: 'Contract expires in 30 days', category: 'Contract' },
+      { id: '2', name: 'Price Tier Increase', impact: 0.16, detail: 'Recent expansion charge added', category: 'Billing' },
+      { id: '3', name: 'High Multi-Service Usage', impact: -0.22, detail: '4 active service integrations', category: 'Usage' },
+      { id: '4', name: 'Long Tenure (> 20 mo)', impact: -0.18, detail: 'Established brand loyalty', category: 'Contract' },
+    ],
+    aiNotes: '🎯 Don\'t blanket-discount. This customer needs a personalized renewal incentive, not a generic promotion. Offering an early renewal rate freeze guarantees high MRR continuity.'
+  },
+  {
+    id: '#10248',
+    name: 'Elena Rostova',
+    company: 'Soylent Health',
+    email: 'elena@soylenthealth.co',
+    churnProb: 88,
+    riskLevel: 'High',
+    tenureMonths: 4,
+    contractType: 'Month-to-month',
+    monthlyCharges: 89.00,
+    totalCharges: 356.00,
+    mrr: 89.00,
+    supportTickets30d: 5,
+    lastLoginDaysAgo: 21,
+    attachedServicesCount: 1,
+    paymentMethod: 'Electronic Check',
+    recommendedAction: 'Re-engagement Email & Guided Feature Tour',
+    retentionStrategyType: 'Re-engagement',
+    retentionScore: 86,
+    shapFactors: [
+      { id: '1', name: 'Inactive Account Usage', impact: 0.38, detail: '21 days since last active session', category: 'Usage' },
+      { id: '2', name: 'High Ticket Volatility', impact: 0.29, detail: '5 support queries in 30 days', category: 'Support' },
+      { id: '3', name: 'New Account Risk', impact: 0.18, detail: 'Tenure under 6 months', category: 'Contract' },
+    ],
+    aiNotes: '💡 The model doesn\'t just see a number. It sees a pattern: low tenure + high monthly cost + weak engagement. Trigger a high-priority CSM re-engagement sequence.'
+  },
+  {
+    id: '#10249',
+    name: 'David Miller',
+    company: 'Apex Digital Systems',
+    email: 'd.miller@apexdigital.com',
+    churnProb: 42,
+    riskLevel: 'Medium',
+    tenureMonths: 31,
+    contractType: 'One year',
+    monthlyCharges: 210.00,
+    totalCharges: 6510.00,
+    mrr: 210.00,
+    supportTickets30d: 0,
+    lastLoginDaysAgo: 2,
+    attachedServicesCount: 3,
+    paymentMethod: 'Credit Card',
+    recommendedAction: 'Enterprise SLA & Multi-Seat Upgrade',
+    retentionStrategyType: 'Upgrade',
+    retentionScore: 84,
+    shapFactors: [
+      { id: '1', name: 'High Platform Engagement', impact: -0.28, detail: 'Logged in 2 days ago', category: 'Usage' },
+      { id: '2', name: 'Zero Open Support Tickets', impact: -0.21, detail: 'Smooth operational experience', category: 'Support' },
+      { id: '3', name: 'One Year Contract Active', impact: -0.15, detail: 'Locked contract period', category: 'Contract' },
+    ],
+    aiNotes: '✨ Active account with steady expansion potential. Propose an Enterprise SLA bundle to cement multi-team adoption.'
+  },
+  {
+    id: '#10250',
+    name: 'Priya Sharma',
+    company: 'Nexus AI Labs',
+    email: 'priya@nexusai.dev',
+    churnProb: 12,
+    riskLevel: 'Low',
+    tenureMonths: 48,
+    contractType: 'Two year',
+    monthlyCharges: 450.00,
+    totalCharges: 21600.00,
+    mrr: 450.00,
+    supportTickets30d: 0,
+    lastLoginDaysAgo: 1,
+    attachedServicesCount: 5,
+    paymentMethod: 'Bank Transfer',
+    recommendedAction: 'Executive Advisory Board & VIP Feature Preview',
+    retentionStrategyType: 'Loyalty Reward',
+    retentionScore: 97,
+    shapFactors: [
+      { id: '1', name: 'Two Year Locked Contract', impact: -0.38, detail: 'Multi-year enterprise contract', category: 'Contract' },
+      { id: '2', name: 'Full Platform Ecosystem', impact: -0.32, detail: '5 integrated products active', category: 'Usage' },
+      { id: '3', name: 'Daily Power User', impact: -0.25, detail: 'Active login today', category: 'Usage' },
+    ],
+    aiNotes: '🌟 Top champion account with 48 months tenure. Maintain white-glove relationship with VIP roadmap briefings.'
+  },
+  {
+    id: '#10251',
+    name: 'Jonathan Vance',
+    company: 'Cyberdyne Corp',
+    email: 'j.vance@cyberdyne.net',
+    churnProb: 81,
+    riskLevel: 'High',
+    tenureMonths: 11,
+    contractType: 'Month-to-month',
+    monthlyCharges: 275.00,
+    totalCharges: 3025.00,
+    mrr: 275.00,
+    supportTickets30d: 3,
+    lastLoginDaysAgo: 14,
+    attachedServicesCount: 2,
+    paymentMethod: 'Credit Card',
+    recommendedAction: 'Executive Account Intervention & Custom Renewal Terms',
+    retentionStrategyType: 'Human Intervention',
+    retentionScore: 95,
+    shapFactors: [
+      { id: '1', name: 'Month-to-Month Contract', impact: 0.35, detail: 'High volatility contract', category: 'Contract' },
+      { id: '2', name: 'Billing Charge spike', impact: 0.22, detail: '$275/mo tier', category: 'Billing' },
+      { id: '3', name: 'Support Disconnect', impact: 0.16, detail: '3 tickets pending resolution', category: 'Support' }
+    ],
+    aiNotes: '🚨 High-risk customer detected. Intervention window is closing — prioritize this account with direct VP outreach.'
+  },
+  {
+    id: '#10252',
+    name: 'Rachel Green',
+    company: 'Central Perk Media',
+    email: 'rachel@centralperk.com',
+    churnProb: 24,
+    riskLevel: 'Low',
+    tenureMonths: 18,
+    contractType: 'One year',
+    monthlyCharges: 120.00,
+    totalCharges: 2160.00,
+    mrr: 120.00,
+    supportTickets30d: 1,
+    lastLoginDaysAgo: 3,
+    attachedServicesCount: 3,
+    paymentMethod: 'Credit Card',
+    recommendedAction: 'Feature Education & Add-on Integration',
+    retentionStrategyType: 'Feature Education',
+    retentionScore: 83,
+    shapFactors: [
+      { id: '1', name: 'Consistent Monthly Usage', impact: -0.24, detail: 'Regular weekly activity', category: 'Usage' },
+      { id: '2', name: 'One Year Contract', impact: -0.19, detail: 'Stable commitment', category: 'Contract' }
+    ],
+    aiNotes: '💡 Steady performance. Expanding product awareness via quick webinars will build long-term retention moat.'
+  }
+];
+
+export const RETENTION_STRATEGIES: RetentionStrategy[] = [
+  {
+    id: 'strat-1',
+    title: 'Discount & Rate Freeze',
+    type: 'Discount',
+    badge: 'High Impact',
+    targetSegment: 'High churn probability (>75%), Month-to-month contracts, high monthly charges.',
+    recommendedAction: 'Offer a 15–20% discount on a 12-month annual commitment to neutralize immediate price sensitivity.',
+    description: 'Convert volatile pay-as-you-go customers into committed annual plans with a temporary rate cut.',
+    estimatedSuccessRate: '34% Conversion Rate',
+    iconName: 'Percent',
+    defaultChannel: 'Email'
+  },
+  {
+    id: 'strat-2',
+    title: 'Value Tier & Feature Upgrade',
+    type: 'Upgrade',
+    badge: 'High Impact',
+    targetSegment: 'Customers nearing annual renewal with expansion potential.',
+    recommendedAction: 'Provide a complimentary tier upgrade (e.g. Enterprise SLA, elevated API limits) for 3 months.',
+    description: 'Incentivize contract extension by pairing value-add features with dedicated technical support.',
+    estimatedSuccessRate: '42% Extension Rate',
+    iconName: 'TrendingUp',
+    defaultChannel: 'Email'
+  },
+  {
+    id: 'strat-3',
+    title: 'VIP Loyalty Rewards',
+    type: 'Loyalty Reward',
+    badge: 'High Impact',
+    targetSegment: 'Champions & High-Value long-tenure accounts (>24 months).',
+    recommendedAction: 'Invite key decision makers to the VIP Customer Advisory Council and early beta releases.',
+    description: 'Deepen executive alignment and institutional loyalty without eroding contract pricing.',
+    estimatedSuccessRate: '58% Retention Rate',
+    iconName: 'Award',
+    defaultChannel: 'Email'
+  },
+  {
+    id: 'strat-4',
+    title: 'Personalized Technical Support',
+    type: 'Personalized Support',
+    badge: 'High Impact',
+    targetSegment: 'Accounts with 3+ support tickets or unresolved technical blockers.',
+    recommendedAction: 'Assign a dedicated Solution Architect for a 1-on-1 architecture review & ticket resolution.',
+    description: 'Directly address root operational friction before frustration cascades into contract cancellation.',
+    estimatedSuccessRate: '51% Incident Save Rate',
+    iconName: 'Wrench',
+    defaultChannel: 'SMS'
+  },
+  {
+    id: 'strat-5',
+    title: 'Automated Re-engagement',
+    type: 'Re-engagement',
+    badge: 'Medium Impact',
+    targetSegment: 'Accounts with no active logins for 14+ days and underutilized seats.',
+    recommendedAction: 'Trigger an automated, tailored sequence highlighting new feature releases & a free CSM session.',
+    description: 'Re-establish daily workflow habits through personalized feature highlights and workspace tips.',
+    estimatedSuccessRate: '28% Re-activation Rate',
+    iconName: 'RefreshCw',
+    defaultChannel: 'Email'
+  },
+  {
+    id: 'strat-6',
+    title: 'Interactive Feature Education',
+    type: 'Feature Education',
+    badge: 'Medium Impact',
+    targetSegment: 'Customers utilizing only 1 feature module.',
+    recommendedAction: 'Offer interactive in-app onboarding tutorials and a complimentary 60-day add-on trial.',
+    description: 'Increase product stickiness by guiding teams through untapped modules that yield high ROI.',
+    estimatedSuccessRate: '37% Adoption Rate',
+    iconName: 'BookOpen',
+    defaultChannel: 'Push'
+  },
+  {
+    id: 'strat-7',
+    title: 'Contract Renewal Incentive',
+    type: 'Contract Incentive',
+    badge: 'High Impact',
+    targetSegment: 'Month-to-month customers with tenure > 12 months.',
+    recommendedAction: 'Provide 2 months complimentary service upon converting to a 1 or 2-year agreement.',
+    description: 'Eliminate monthly cancellation churn by locking in predictable multi-year enterprise agreements.',
+    estimatedSuccessRate: '46% Lock-in Rate',
+    iconName: 'ShieldCheck',
+    defaultChannel: 'WhatsApp'
+  },
+  {
+    id: 'strat-8',
+    title: 'Executive Human Intervention',
+    type: 'Human Intervention',
+    badge: 'High Impact',
+    targetSegment: 'Top 10% MRR accounts exhibiting critical churn signals (>80%).',
+    recommendedAction: 'Trigger urgent VP/C-level outreach to conduct an executive business review (EBR).',
+    description: 'High-touch strategic intervention for mission-critical enterprise accounts requiring executive attention.',
+    estimatedSuccessRate: '64% Save Rate',
+    iconName: 'UserCheck',
+    defaultChannel: 'Email'
+  }
+];
+
+export const INITIAL_STATS: DatasetStats = {
+  totalCustomers: 5240,
+  highRiskCount: 428,
+  mediumRiskCount: 1250,
+  lowRiskCount: 3562,
+  avgChurnProb: 31.6,
+  mrrAtRisk: 58200,
+  isUploadedDataset: false
+};
+
+export const GLOBAL_FEATURE_IMPORTANCE = [
+  { name: 'Contract Type (Month-to-Month)', importance: 0.38, color: '#f87171', impactType: 'Increases Churn' },
+  { name: 'Monthly Charges ($ / billing tier)', importance: 0.28, color: '#fb923c', impactType: 'Increases Churn' },
+  { name: 'Short Account Tenure (< 12 mo)', importance: 0.21, color: '#fbbf24', impactType: 'Increases Churn' },
+  { name: 'Support Ticket Volatility (30d)', importance: 0.18, color: '#f43f5e', impactType: 'Increases Churn' },
+  { name: 'Electronic Check Payment Friction', importance: 0.12, color: '#f97316', impactType: 'Increases Churn' },
+  { name: 'Multi-Product Integrations', importance: -0.24, color: '#34d399', impactType: 'Decreases Churn' },
+  { name: 'Two-Year Enterprise Contract', importance: -0.34, color: '#10b981', impactType: 'Decreases Churn' },
+  { name: 'Dedicated Tech Support Active', importance: -0.16, color: '#059669', impactType: 'Decreases Churn' }
+];
+
+export const MODEL_BENCHMARKS = [
+  {
+    model: 'XGBoost (Active Production)',
+    accuracy: 91.4,
+    precision: 89.2,
+    recall: 93.6,
+    f1Score: 91.3,
+    rocAuc: 0.948,
+    status: 'Optimal',
+    latency: '8.4ms',
+    color: '#3B82F6'
+  },
+  {
+    model: 'Random Forest Ensemble',
+    accuracy: 88.2,
+    precision: 85.7,
+    recall: 89.4,
+    f1Score: 87.5,
+    rocAuc: 0.912,
+    status: 'Standby',
+    latency: '14.2ms',
+    color: '#10B981'
+  },
+  {
+    model: 'Logistic Regression Baseline',
+    accuracy: 82.6,
+    precision: 79.1,
+    recall: 84.0,
+    f1Score: 81.5,
+    rocAuc: 0.865,
+    status: 'Baseline',
+    latency: '2.1ms',
+    color: '#8B5CF6'
+  }
+];
+
+export const LIVE_ALERTS = [
+  {
+    id: 'alert-1',
+    type: 'critical' as const,
+    title: 'High-Value Churn Cluster Detected',
+    message: '27 enterprise accounts with MRR > $200 entered high-risk status (>75% churn probability).',
+    time: '12 mins ago',
+    segment: 'Enterprise Month-to-Month',
+    actionRequired: 'Initiate Executive Retention Campaign'
+  },
+  {
+    id: 'alert-2',
+    type: 'warning' as const,
+    title: 'Support Escalation Churn Signal',
+    message: 'Accounts logging ≥3 support tickets experienced a 44% spike in predicted churn rate this week.',
+    time: '2 hours ago',
+    segment: 'Support Cohort',
+    actionRequired: 'Trigger Tech Support Assistance'
+  },
+  {
+    id: 'alert-3',
+    type: 'insight' as const,
+    title: 'Annual Conversion Opportunity',
+    message: 'Converting 48 high-risk month-to-month accounts to annual contracts can protect ₹11.4L in revenue.',
+    time: '5 hours ago',
+    segment: 'Month-to-month',
+    actionRequired: 'Deploy 15% Annual Offer'
+  }
+];

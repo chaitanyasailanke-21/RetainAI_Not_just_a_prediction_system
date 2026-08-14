@@ -1,0 +1,6 @@
+{
+  "name": "RetainAI",
+  "description": "AI-powered customer intelligence platform with churn predictions, explainable AI (SHAP analysis), and automated retention outreach generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
